@@ -413,6 +413,8 @@ MANUAL_CHANGES = [   # (effective date, added, removed) from S&P DJI announcemen
     ("2026-10-06", "TWLO", "WBD"),    # Twilio replaces Warner Bros. Discovery (acquired by Paramount Skydance)
     ("2026-11-04", "OKTA", "KVUE"),   # Okta replaces Kenvue (acquired by Kimberly-Clark; deal closed and KVUE stopped trading before the
                                       #   2026-11-02 open, last bar 2026-10-30; S&P DJI release 2026-10-30, effective prior to the 11/4 open)
+    ("2026-12-02", "SN",   "AES"),    # SharkNinja replaces AES (acquired by a consortium incl. Global Infrastructure Partners and EQT;
+                                      #   S&P DJI release 2026-11-23, effective prior to the 12/2 open; AES's last bar is 2026-12-01)
 ]
 
 
@@ -475,6 +477,16 @@ def main():
     for c in ["added_ticker", "removed_ticker"]:
         ch[c] = ch[c].astype(str).map(norm).map(lambda t: KNOWN_RENAMES.get(t, t))
     current = {norm(t) for t in current}
+    # Wikipedia's live table can lag an S&P DJI change by a day or two. A manual change that is
+    # already in effect overrides it, otherwise the 'today' snapshot below would bring the removed
+    # name back and make the added one a one-day member (AES/SN, 2026-12-02).
+    today = pd.Timestamp.today().normalize()
+    for d, a, r in sorted(MANUAL_CHANGES):
+        if pd.Timestamp(d) <= today:
+            if r:
+                current.discard(norm(r))
+            if a:
+                current.add(norm(a))
     # manual post-log changes become ordinary change rows at their effective dates
     extra = pd.DataFrame([{"date": pd.Timestamp(d), "added_ticker": a, "added_name": "",
                            "removed_ticker": r, "removed_name": "", "reason": "manual"}
