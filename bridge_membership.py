@@ -415,6 +415,8 @@ MANUAL_CHANGES = [   # (effective date, added, removed) from S&P DJI announcemen
                                       #   2026-11-02 open, last bar 2026-10-30; S&P DJI release 2026-10-30, effective prior to the 11/4 open)
     ("2026-12-02", "SN",   "AES"),    # SharkNinja replaces AES (acquired by a consortium incl. Global Infrastructure Partners and EQT;
                                       #   S&P DJI release 2026-11-23, effective prior to the 12/2 open; AES's last bar is 2026-12-01)
+    ("2026-12-04", "RKT",  "TECH"),   # Rocket Companies replaces Bio-Techne (being acquired by Merck KGaA; S&P DJI release 2026-12-01
+                                      #   "Rocket Companies Set to Join S&P 500", effective prior to the 12/4 open; TECH had no 12-03 bar)
 ]
 
 
