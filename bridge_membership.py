@@ -417,6 +417,9 @@ MANUAL_CHANGES = [   # (effective date, added, removed) from S&P DJI announcemen
                                       #   S&P DJI release 2026-11-23, effective prior to the 12/2 open; AES's last bar is 2026-12-01)
     ("2026-12-04", "RKT",  "TECH"),   # Rocket Companies replaces Bio-Techne (being acquired by Merck KGaA; S&P DJI release 2026-12-01
                                       #   "Rocket Companies Set to Join S&P 500", effective prior to the 12/4 open; TECH had no 12-03 bar)
+    ("2026-12-21", "LNG",  "ARE"),    # quarterly rebalance: Cheniere Energy and Roivant Sciences replace Alexandria Real Estate Equities
+    ("2026-12-21", "ROIV", "MOS"),    #   and Mosaic (both move to the SmallCap 600); S&P DJI release 2026-12-04 "Cheniere Energy and
+                                      #   Roivant Sciences Set to Join S&P 500", effective prior to the open on Monday 2026-12-21
 ]
 
 
@@ -489,10 +492,14 @@ def main():
                 current.discard(norm(r))
             if a:
                 current.add(norm(a))
-    # manual post-log changes become ordinary change rows at their effective dates
+    # manual post-log changes become ordinary change rows at their effective dates. A change whose
+    # effective date is still ahead is left out until then: a future-dated snapshot would sit after
+    # the 'today' snapshot and break the gap-bridging below (LIN and TT lost their spans in a local
+    # test with the 2026-12-21 rebalance booked on 12-10), and S&P announces changes a week or more
+    # ahead, so rows can be booked as soon as the release is out.
     extra = pd.DataFrame([{"date": pd.Timestamp(d), "added_ticker": a, "added_name": "",
                            "removed_ticker": r, "removed_name": "", "reason": "manual"}
-                          for d, a, r in MANUAL_CHANGES])
+                          for d, a, r in MANUAL_CHANGES if pd.Timestamp(d) <= today])
     ch = pd.concat([ch, extra], ignore_index=True).sort_values("date")
     held = set(members[members.date == members.date.max()].ticker)
     print(f"2019-01-11 snapshot: {len(held)} names")
