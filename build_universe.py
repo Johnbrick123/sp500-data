@@ -15,9 +15,15 @@ from pathlib import Path
 OUT = Path(__file__).parent / "data" / "universe"
 OUT.mkdir(parents=True, exist_ok=True)
 
+# The original 1996 -> 2019-01-11 membership list (Norgate-style tickers with -YYYYMM
+# suffixes), which bridge_membership.py and KNOWN_RENAMES were built around. In December
+# 2026 the upstream repository rebuilt its history with point-in-time tickers and moved the
+# original, unchanged, to archive/ (see its README, "Renamed and moved files"); the old
+# paths now return 404.
 HIST_URL = ("https://raw.githubusercontent.com/fja05680/sp500/master/"
-            "S%26P%20500%20Historical%20Components%20%26%20Changes.csv")
-CURR_URL = "https://raw.githubusercontent.com/fja05680/sp500/master/sp500.csv"
+            "archive/S%26P%20500%20Historical%20Components%20%26%20Changes.csv")
+CURR_URL = ("https://raw.githubusercontent.com/fja05680/sp500/master/"
+            "S%26P%20500%20Current%20Components.csv")   # was sp500.csv; same columns
 
 # ~50 ETFs chosen for the longest available history.
 # Inception years noted: most ETFs simply did not exist before 2000.

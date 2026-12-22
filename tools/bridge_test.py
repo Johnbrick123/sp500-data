@@ -24,7 +24,7 @@ REPO = Path(__file__).resolve().parent.parent
 W = Path(sys.argv[1]).resolve()
 Y0, Y1 = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (2016, 2018)
 REL = "https://github.com/Johnbrick123/sp500-data/releases/download/data"
-HIST = "https://raw.githubusercontent.com/fja05680/sp500/master/S%26P%20500%20Historical%20Components%20%26%20Changes.csv"
+HIST = "https://raw.githubusercontent.com/fja05680/sp500/master/archive/S%26P%20500%20Historical%20Components%20%26%20Changes.csv"  # moved to archive/ Dec 2026
 U = W / "data" / "universe"; U.mkdir(parents=True, exist_ok=True)
 (W / "data" / "raw").mkdir(parents=True, exist_ok=True)
 
