@@ -74,7 +74,10 @@ def membership_spans():
         return {}
     iv = pd.read_parquet(f); iv["start"] = pd.to_datetime(iv["start"]); iv["end"] = pd.to_datetime(iv["end"])
     g = iv.groupby("ticker")
-    return {t: (a, b) for t, a, b in zip(g.start.min().index, g.start.min(), g["end"].max())}
+    # a name with an open span is a current member even if an earlier span closed (ADM left
+    # 1970-04-23 and rejoined 1981-07-30): max() would skip the NaT and report the old end
+    ends = g["end"].agg(lambda s: pd.NaT if s.isna().any() else s.max())
+    return {t: (a, b) for t, a, b in zip(g.start.min().index, g.start.min(), ends)}
 
 
 DROP_F = ROOT / "drop_raw_files.txt"      # one-off cleanups: labels whose raw file must be deleted
