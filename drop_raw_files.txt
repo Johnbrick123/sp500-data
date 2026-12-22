@@ -749,3 +749,4 @@ HNZ-201306_crsp crsp first=43.0  # 2026-10-16 (pre-1996, 1970-85): refetched fro
 ATI_crsp crsp first=244.375  # 2026-10-16 (pre-1996, 1970-85): refetched from 1968-01-02 (same permno 43123)
 AEE_crsp crsp first=16.0  # 2026-10-16 (pre-1996, 1970-85): refetched from 1968-01-02 (same permno 24985)
 FE_crsp crsp first=13.5  # 2026-10-16 (pre-1996, 1970-85): refetched from 1968-01-02 (same permno 23026)
+ANSS yahoo first=15.22   # 2026-12-22: Yahoo now serves a new ETF under ANSS (Leverage Shares 1X Short Anthropic Daily, Cboe, first trade 2026-11-23); its 20 bars replaced the Tiingo recovery of Ansys (acquired 2025-07-17) in the 05:00 UTC pull and verify quarantined the name. fetch_prices now refuses a series that starts after the membership ended, so the Tiingo passes can recover Ansys again.

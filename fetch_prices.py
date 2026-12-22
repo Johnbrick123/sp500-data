@@ -135,8 +135,9 @@ def main():
                         continue
                 if str(cur) == src:          # only the offending file, so a later correct recovery survives
                     f.unlink(); print(f"  dropped raw file {lab} ({src}) per drop_raw_files.txt", flush=True)
-    open_members = {t for t, (a, b) in membership_spans().items() if pd.isna(b)}
-    saved, empty, dropped, truncated = 0, [], 0, []
+    spans = membership_spans()
+    open_members = {t for t, (a, b) in spans.items() if pd.isna(b)}
+    saved, empty, dropped, truncated, recycled = 0, [], 0, [], []
 
     def keep(t, df):
         """Store ticker t's series out of a yf.download frame. False = nothing usable."""
@@ -163,6 +164,17 @@ def main():
         # a brand-new listing that is a current member (Vylor joined 2026-10-01
         # with four sessions on tape)
         if len(sub) < 20 and not (t in open_members and len(sub) >= 2):
+            return False
+        # A symbol re-used by a different security is not the member's series:
+        # ANSS (Ansys, acquired 2025-07) was re-assigned to a new ETF listed
+        # 2026-11-23, and on 2026-12-22 its 20 bars replaced the recovered
+        # Tiingo history (the truncation guard only protects Yahoo-sourced
+        # files); verify then quarantined the name and 2,030 member-days
+        # vanished. A series that starts more than 30 days after the member's
+        # last day in the index is refused, so the name counts as empty and
+        # the Tiingo passes (which test for exactly this) can recover it.
+        if t in spans and pd.notna(spans[t][1]) and idx.min() > spans[t][1] + pd.Timedelta(days=30):
+            recycled.append(f"{t} (series starts {idx.min().date()}, membership ended {spans[t][1].date()})")
             return False
         sub = sub.reset_index()
         sub.columns = [str(c).lower().replace(" ", "_") for c in sub.columns]
@@ -294,6 +306,8 @@ def main():
             print(f"    refused {r}", flush=True)
     if truncated:
         print(f"  truncation guard kept older history for {len(truncated)}: {truncated}", flush=True)
+    if recycled:
+        print(f"  refused {len(recycled)} re-used symbols (Yahoo's series starts after the membership ended): {recycled}", flush=True)
     # a previously-live ticker that returned nothing today keeps yesterday's file
     # (Yahoo hiccups) but is reported; a never-seen ticker joins the dead list
     newly_dead = [t for t in empty if not (RAW / f"{t}.parquet").exists()]
