@@ -420,6 +420,13 @@ MANUAL_CHANGES = [   # (effective date, added, removed) from S&P DJI announcemen
     ("2026-12-21", "LNG",  "ARE"),    # quarterly rebalance: Cheniere Energy and Roivant Sciences replace Alexandria Real Estate Equities
     ("2026-12-21", "ROIV", "MOS"),    #   and Mosaic (both move to the SmallCap 600); S&P DJI release 2026-12-04 "Cheniere Energy and
                                       #   Roivant Sciences Set to Join S&P 500", effective prior to the open on Monday 2026-12-21
+    ("2027-01-04", "AXM",  ""),       # Axiom Solutions International (NASD: AXM, spun off by S&P 500 member Flex; spin expected to
+                                      #   complete 2027-01-04) added effective prior to the open on Monday 2027-01-04, replacing Aptiv
+    ("2027-01-05", "",     "APTV"),   #   - Aptiv leaves effective prior to the open on Tuesday 2027-01-05 (moves to the SmallCap 600).
+                                      #   S&P DJI release 2026-12-28 "Axiom Solutions International (Spin off of Flex) Set to Join
+                                      #   S&P 500; IonQ to Join S&P MidCap 400; Others to Join S&P SmallCap 600" (headline corrected
+                                      #   the same day from "Flex Set to Join S&P 500"); the Flex->AXM distribution itself still has
+                                      #   to be booked in spinoffs.csv once the ex-date has traded.
 ]
 
 
